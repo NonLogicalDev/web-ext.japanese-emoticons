@@ -1,38 +1,45 @@
-import * as React from 'react'
-import {Fragment, ReactElement} from "react";
+import { Fragment, type ReactNode } from 'react'
 
 export type WidgetSpec = {
-  action: Function
+  action: () => void
   hint: string
-  content: any
+  content: ReactNode
 }
 
 export const EMViewPage = (props: {
   title: string
   widgets?: WidgetSpec[]
-  children?: React.ReactElement[] | React.ReactElement
+  children?: ReactNode
 }) => {
-  return <Fragment>
-    <nav className='page-nav'>
-      <h1 className='page-nav-title'>{props.title}</h1>
-      <div className='page-nav-widget'>{renderWidgetSpecs(props.widgets)}</div>
-    </nav>
-    <main className='page-view'>{props.children}</main>
-  </Fragment>
+  return (
+    <Fragment>
+      <nav className='page-nav'>
+        <h1 className='page-nav-title'>{props.title}</h1>
+        <div className='page-nav-widget'>{renderWidgetSpecs(props.widgets)}</div>
+      </nav>
+      <main className='page-view'>{props.children}</main>
+    </Fragment>
+  )
 }
 
-function renderWidgetSpecs(widgets?: WidgetSpec[]): ReactElement {
+function renderWidgetSpecs(widgets?: WidgetSpec[]) {
   if (!widgets) return null
-  return <Fragment>
-    {widgets.map((w, idx) => (
-      <Fragment key={w.hint}>
-        {idx > 0 ? ' ' : null}
-        <a title={w.hint} className='button' href='#' onClick={() => w.action()}>
-          {w.content}
-        </a>
-      </Fragment>
-    ))}
-  </Fragment>
+  return (
+    <Fragment>
+      {widgets.map((w, idx) => (
+        <Fragment key={w.hint}>
+          {idx > 0 ? ' ' : null}
+          <button
+            type='button'
+            title={w.hint}
+            aria-label={w.hint}
+            className='button'
+            onClick={w.action}
+          >
+            {w.content}
+          </button>
+        </Fragment>
+      ))}
+    </Fragment>
+  )
 }
-
-export default EMViewPage

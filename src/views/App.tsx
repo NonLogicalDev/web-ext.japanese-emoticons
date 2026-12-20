@@ -1,235 +1,135 @@
-import * as React from 'react'
-import { ReactElement, Fragment, useEffect } from 'react'
-
-import { Switch, Route, Redirect, RouteComponentProps } from 'react-router'
-
-import {
-  MemoryRouter as Router,
-  useHistory as useRouterHistory,
-} from 'react-router-dom'
-
-import { WidgetSpec, EMViewPage } from 'JEM/views/ViewPage'
-
-import { createSettingsProvider, useSettingsContext } from 'JEM/store/settings'
-
-import {
-  useEmojiStore,
-  emojisAtPathFromStore,
-  emojiCategoryContent,
-} from 'JEM/store/emoji'
-
+import { useLayoutEffect } from 'react'
+import { MemoryRouter, Route, Routes, useNavigate, useParams } from 'react-router'
+import { NoticeBanner, NoticesPage } from './Notices'
+import { EMViewPage, type WidgetSpec } from './ViewPage'
+import { SettingsProvider, useSettingsContext } from '../store/settings'
+import { displayName, useEmojiStore } from '../store/emoji'
 import {
   EMAboutPage,
   EMSettingsPage,
   EMViewCategoryList,
   EMViewSmileTable,
-} from 'JEM/views/pages'
+} from './pages'
+import sharedTheme from '../theme.css?inline'
+import currentTheme from '../styles.css?inline'
+import classicTheme from '../styles-old.css?inline'
 
-import { Metrics } from 'JEM/utils/metrics'
-
-import * as styles_new from 'JEM/styles.less'
-import * as styles_old from 'JEM/styles-old.less'
-
-// =============================================================================
-
-type RouterHistory = ReturnType<typeof useRouterHistory>
-type HistoryLocation = Parameters<Parameters<RouterHistory['listen']>[0]>[0]
-
-// =============================================================================
-
-const EMSettingsProvider = createSettingsProvider()
-
-const EMHistoryHook = (props: { children: ReactElement }) => {
-  let history = useRouterHistory()
-
-  console.log('HIST', history)
-
-  useEffect(() => {
-    historyTrackPage(history.location, 'LOAD')
-    return history.listen((location, action) => {
-      historyTrackPage(location, action)
-    })
-  }, [history])
-
-  return <Fragment>{props.children}</Fragment>
-}
-
-const App = () => (
-  <EMSettingsProvider>
-    <Router>
-      <EMHistoryHook>
-        <Route component={AppRoutes} />
-      </EMHistoryHook>
-    </Router>
-  </EMSettingsProvider>
-)
-
-const AppRoutes = ({ match, history }: RouteComponentProps) => {
-  let widgets = [widgetBackButton(history)]
-
-  // Set up CSS Styles.
-  useCSSStyles()
-
-  // let routes: [string, EMAppKind][] = [
-  //   ['/about', 'about'],
-  //   ['/settings', 'settings'],
-  //   ['/list/:category/:subcategory/', 'table'],
-  //   ['/list/:category/', 'category'],
-  //   ['/list', 'category'],
-  // ]
-
+export default function App() {
   return (
-    <Switch>
-      // About Page:
-      <Route path='/about'>
-        <EMViewPage title='About' widgets={widgets}>
-          <EMAboutPage />
-        </EMViewPage>
-      </Route>
-      // Settings Page:
-      <Route path='/settings'>
-        <EMViewPage title='About' widgets={widgets}>
-          <EMSettingsPage />
-        </EMViewPage>
-      </Route>
-      // Listing Pages:
-      <Route path='/list' component={ListRoutes} />
-      // Default:
-      <Route>
-        <Redirect to={'/list'} />
-      </Route>
-    </Switch>
+    <SettingsProvider>
+      <MemoryRouter initialEntries={['/list']}>
+        <AppRoutes />
+      </MemoryRouter>
+    </SettingsProvider>
   )
 }
 
-const ListRoutes = ({ match, history, location }: RouteComponentProps) => {
-  let widgets = [newWidgetDetatchButton(), widgetAbout(history), widgetSettings(history)]
-  // let widgets = []
-  if ((history as any).index > 0) {
-    widgets.push(widgetBackButton(history))
+function AppRoutes() {
+  const { settings } = useSettingsContext()
+  useLayoutEffect(() => {
+    document.documentElement.dataset.variant = settings.themeVariant
+  }, [settings.themeVariant])
+  const navigate = useNavigate()
+  const back = {
+    content: 'Back',
+    hint: 'Go to the previous page',
+    action: () => navigate(-1),
   }
 
-  // Load the data.
-  const appStore = useEmojiStore()
-  useEffect(appStore.loadState, [])
+  return (
+    <>
+      <style>{sharedTheme}</style>
+      <style>{settings.oldStyle ? classicTheme : currentTheme}</style>
+      <NoticeBanner />
+      <Routes>
+        <Route
+          path='/about/notices'
+          element={
+            <EMViewPage title='Notices' widgets={[back]}>
+              <NoticesPage />
+            </EMViewPage>
+          }
+        />
+        <Route
+          path='/about'
+          element={
+            <EMViewPage title='About' widgets={[back]}>
+              <EMAboutPage />
+            </EMViewPage>
+          }
+        />
+        <Route
+          path='/settings'
+          element={
+            <EMViewPage title='Settings' widgets={[back]}>
+              <EMSettingsPage />
+            </EMViewPage>
+          }
+        />
+        <Route path='/list/:category?/:group?' element={<Library back={back} />} />
+      </Routes>
+    </>
+  )
+}
 
-  // Parse the current offset path.
-  let prefix = match.url
-  let path = location.pathname.substr(prefix.length)
-  let spath = splitPath(path)
-
-  console.log('OBJ', path, prefix)
-
-  // If App is not initialized show loading screen.
-  if (!appStore.state.initialized || appStore.state.loading) {
-    return <EMViewPage title='Loading...' widgets={widgets} />
+function detach() {
+  if (globalThis.chrome?.windows) {
+    void chrome.windows.create({
+      url: 'index.html',
+      type: 'popup',
+      width: 330,
+      height: 550,
+    })
+    return
   }
+  window.open('index.html', '_blank', 'popup,width=330,height=550,noopener')
+}
 
-  // Fetch Emoji Listing:
-  let listing = emojisAtPathFromStore(appStore.state, spath)
-  let title = listing.name ? `${listing.name}:` : 'Categories:'
-  let content = emojiCategoryContent(listing)
+function Library({ back }: { back: WidgetSpec }) {
+  const navigate = useNavigate()
+  const { category, group } = useParams()
+  const { settings } = useSettingsContext()
+  const { data, error } = useEmojiStore()
+  const widgets: WidgetSpec[] = [
+    {
+      content: <i className='codicon codicon-multiple-windows' />,
+      hint: 'Detach the extension',
+      action: detach,
+    },
+    {
+      content: <i className='codicon codicon-question' />,
+      hint: 'About this extension',
+      action: () => navigate('/about'),
+    },
+    {
+      content: <i className='codicon codicon-gear' />,
+      hint: 'Extension settings',
+      action: () => navigate('/settings'),
+    },
+  ]
+  if (category) widgets.push(back)
 
-  console.log('LST', listing)
+  if (error) return <EMViewPage title='Could not load emoticons' widgets={widgets} />
+  if (!data) return <EMViewPage title='Loading...' widgets={widgets} />
 
-  if (content) {
-    return (
-      <EMViewPage title={title} widgets={widgets}>
-        <EMViewCategoryList prefix={prefix} categories={content} />
-      </EMViewPage>
-    )
+  const groups = category ? data[category] : undefined
+  const content = group ? groups?.[group] : undefined
+  if ((category && !groups) || (group && !content)) {
+    return <EMViewPage title='Group not found' widgets={widgets} />
   }
   return (
-    <EMViewPage title={title} widgets={widgets}>
-      <EMViewSmileTable hash={listing.path} content={listing.data} />
+    <EMViewPage
+      title={displayName(group ?? category ?? 'categories') + ':'}
+      widgets={widgets}
+    >
+      {content ? (
+        <EMViewSmileTable key={group} content={content} />
+      ) : (
+        <EMViewCategoryList
+          categories={Object.keys(groups ?? data)}
+          showIcons={!settings.oldStyle && settings.showCategoryIcons}
+        />
+      )}
     </EMViewPage>
   )
 }
-
-function widgetBackButton(history: RouterHistory): WidgetSpec {
-  return {
-    content: 'Back',
-    hint: 'Go to the previous page',
-    action: () => history.goBack(),
-  }
-}
-
-function widgetAbout(history: RouterHistory): WidgetSpec {
-  return {
-    content: <i className='codicon codicon-question' />,
-    hint: 'About this extension',
-    action: () => history.push('/about'),
-  }
-}
-
-function widgetSettings(history: RouterHistory): WidgetSpec {
-  return {
-    content: <i className='codicon codicon-gear' />,
-    hint: 'Extension settings',
-    action: () => history.push('/settings'),
-  }
-}
-
-function newWidgetDetatchButton(): WidgetSpec {
-  return {
-    content: <i className='codicon codicon-multiple-windows' />,
-    hint: 'Detach the extension',
-    action: () =>
-      chrome.windows.create(
-        {
-          url: 'index.html',
-          type: 'popup',
-          width: 330,
-          height: 550,
-        },
-        function (w) {
-          w.openner = 'popup'
-        },
-      ),
-  }
-}
-
-function useCSSStyles() {
-  let { settings } = useSettingsContext()
-
-  useEffect(() => {
-    let head = document.querySelector('head')
-    let globalStyle = document.querySelector('style[data-style]')
-
-    if (globalStyle) {
-      head.removeChild(globalStyle)
-      if (styles_old.loaded) {
-        styles_old.unuse()
-        styles_old.loaded = false
-      }
-      if (styles_new.loaded) {
-        styles_new.unuse()
-        styles_new.loaded = false
-      }
-    }
-
-    if (settings.oldStyle) {
-      styles_old.use()
-      styles_old.loaded = true
-    } else {
-      styles_new.use()
-      styles_new.loaded = true
-    }
-  }, [settings])
-}
-
-function historyTrackPage(location: HistoryLocation, action: string) {
-  if (action === 'PUSH' || action === 'LOAD') {
-    Metrics.pageview(location.pathname)
-  }
-}
-
-function splitPath(path: string): string[] {
-  let path_components = path.split('/')
-  if (path_components[0] === '') {
-    path_components.splice(0, 1)
-  }
-  return path_components
-}
-
-export default App

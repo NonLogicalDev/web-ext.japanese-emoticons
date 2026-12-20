@@ -1,0 +1,319 @@
+:root {
+  --color-base-bg00: light-dark(rgb(230, 230, 230), rgb(25, 25, 25));
+  --color-base-fg00: light-dark(black, white);
+
+  --color-base-bg10: light-dark(black, white);
+  --color-base-fg10: light-dark(white, black);
+
+  --color-menu-bg: light-dark(rgb(239, 239, 239), rgb(16, 16, 16));
+  --color-menu-fg: light-dark(rgba(50, 50, 50, 0.99), rgba(205, 205, 205, 0.99));
+
+  --color-button-fg: light-dark(black, white);
+  --color-widget-button-fg: light-dark(black, white);
+  --color-widget-button-bg: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.3));
+
+  --color-tooltip-fg: light-dark(white, black);
+  --color-tooltip-alt-fg: white;
+  --color-tooltip-bg: light-dark(rgba(0, 0, 0, 0.95), rgba(255, 255, 255, 0.95));
+
+  --color-border: light-dark(rgb(179, 179, 179), rgb(76, 76, 76));
+  --color-border-table-shadow: light-dark(rgba(255, 255, 255, 0.5), rgba(0, 0, 0, 0.5));
+  --color-border-table: light-dark(rgb(200, 200, 200), rgb(55, 55, 55));
+
+  --gradient-button-hover: linear-gradient(
+    180deg,
+    light-dark(rgb(0 0 0 / 8%), rgb(255 255 255 / 8%)) 0%,
+    light-dark(rgb(0 0 0 / 15%), rgb(255 255 255 / 15%)) 100%
+  );
+  --gradient-button-active: linear-gradient(
+    180deg,
+    rgba(57, 155, 239, 1) 0%,
+    rgba(0, 107, 219, 1) 100%
+  );
+  --gradient-button-error: linear-gradient(
+    180deg,
+    rgb(239, 57, 63) 0%,
+    rgb(219, 0, 0) 100%
+  );
+}
+
+* {
+  box-sizing: border-box;
+}
+
+.view-category-list ul li,
+.view-smile-table .widget-expanded-button {
+  color: var(--color-button-fg);
+  cursor: pointer;
+  &:hover {
+    background: var(--gradient-button-hover);
+  }
+  &:active {
+    color: white;
+    background: var(--gradient-button-active);
+  }
+}
+
+a {
+  color: royalblue;
+  &:visited {
+    color: mediumpurple;
+  }
+}
+
+body {
+  width: 325px;
+  margin: 2px;
+  font-size: 12px;
+  font-family: Helvetica, Arial, sans-serif;
+
+  overflow-x: hidden;
+  overflow-y: hidden;
+  z-index: 0;
+
+  color: var(--color-base-fg00);
+
+  &::before {
+    z-index: -1;
+    content: '';
+
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+
+    filter: var(--texture-filter);
+
+    background-color: var(--color-base-bg00);
+    background-image: url(/images/squairy_light.png);
+  }
+}
+
+.page-nav {
+  width: 100%;
+  padding: 10px;
+  margin-bottom: 0.5em;
+
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  border-bottom: 5px solid var(--color-border);
+
+  z-index: 100;
+
+  color: var(--color-menu-fg);
+  background: var(--color-menu-bg);
+
+  .page-nav-title {
+    margin: 0;
+    font-weight: bold;
+
+    font-size: 1.2em;
+  }
+
+  .page-nav-widget {
+    font-size: 1em;
+    .codicon {
+      display: block;
+      border: none;
+    }
+    .button {
+      padding: 4px;
+      border-radius: 4px;
+      display: inline-block;
+      text-decoration: none;
+    }
+  }
+}
+
+.page-view {
+  width: 100%;
+  max-height: 450px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 2.5px;
+}
+
+.button {
+  padding: 2px 6px;
+  border-radius: 2px;
+
+  color: var(--color-widget-button-fg);
+  background: var(--color-widget-button-bg);
+
+  text-decoration: none;
+  vertical-align: middle;
+  cursor: pointer;
+
+  &:hover {
+    color: var(--color-base-fg10);
+    background: var(--color-base-bg10);
+  }
+  &:active {
+    color: var(--color-base-fg10);
+    background: var(--gradient-button-active);
+  }
+}
+.view-settings-page {
+  --switch-track: var(--color-widget-button-bg);
+  --switch-thumb: var(--color-menu-fg);
+  --switch-track-on: var(--gradient-button-active);
+  --switch-thumb-on: white;
+}
+
+.view-category-list {
+  ul {
+    margin: 0;
+    padding: 0;
+
+    border: 2px solid var(--color-border);
+    border-radius: 5px;
+
+    list-style: none;
+
+    color: var(--color-menu-fg);
+    background: var(--color-menu-bg);
+
+    li {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-grow: 1;
+
+      border-bottom: 1px solid var(--color-border);
+
+      &:last-child {
+        border-bottom-width: 0px;
+      }
+
+      &::after {
+        position: relative;
+
+        width: 0;
+        right: 0.6em;
+        margin-right: 4px;
+
+        flex-grow: 0;
+        pointer-events: none;
+
+        content: '>';
+        font-family: Chalkboard, Arial, sans-serif;
+        font-size: 1.5em;
+        color: var(--color-menu-fg);
+        opacity: 0.45;
+      }
+
+      a {
+        flex-grow: 1;
+        display: block;
+        padding: 10px;
+
+        text-decoration: none;
+        color: inherit;
+
+        &:active {
+          color: inherit;
+        }
+      }
+    }
+  }
+}
+
+.view-smile-table {
+  width: 315px;
+  font-size: 0.9em;
+  font-family: Helvetica, Arial, sans-serif;
+
+  .subheading {
+    font-size: 1.2em;
+    text-transform: uppercase;
+    padding: 2px 5px;
+    margin: 0;
+  }
+
+  table {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+
+    td {
+      /* V1 used 30px content height plus padding and collapsed borders. */
+      height: 33px;
+      padding: 0;
+      margin: 0;
+      white-space: nowrap;
+      overflow: hidden;
+
+      box-shadow: inset 1px 1px var(--color-border-table-shadow);
+      border: 1px solid var(--color-border-table);
+
+      text-align: center;
+
+      &:hover {
+        box-shadow: none;
+      }
+      button {
+        &:active {
+          outline-width: 2px;
+        }
+      }
+    }
+  }
+
+  .widget-expanded-button {
+    /* Allow tall fallback glyphs to expand the row as they did in V1. */
+    display: block;
+    width: 100%;
+    min-height: 32px;
+    padding: 1px 0;
+    margin: 0;
+
+    font-size: inherit;
+    font-family: inherit;
+
+    user-select: none;
+    text-decoration: none;
+    background: none;
+
+    border: 0;
+  }
+}
+
+.widget-tooltip {
+  color: var(--color-tooltip-fg);
+  background-color: var(--color-tooltip-bg);
+  transition-duration: 300ms;
+
+  &.widget-tooltip-success {
+    color: var(--color-tooltip-alt-fg);
+    background: var(--gradient-button-active);
+  }
+  &.widget-tooltip-error {
+    color: var(--color-tooltip-alt-fg);
+    background: var(--gradient-button-error);
+  }
+}
+
+.view-about-page {
+  min-height: 300px;
+  padding: 200px 0 10px;
+  background-image: url(/images/aboutbanner_old.png);
+  background-repeat: no-repeat;
+  text-align: center;
+  p {
+    margin: 0;
+  }
+}
+
+/* Let the list scroll below the welcome and navigation in a toolbar popup. */
+#app:has(> .version-welcome) {
+  display: flex;
+  flex-direction: column;
+  max-height: 496px;
+
+  .page-nav {
+    flex: none;
+  }
+}

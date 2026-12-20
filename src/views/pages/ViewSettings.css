@@ -1,0 +1,78 @@
+.view-settings-page {
+  label {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    min-height: 36px;
+    padding: 6px 10px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  button {
+    margin: 6px 10px;
+    padding: 5px 8px;
+    cursor: pointer;
+  }
+
+  select {
+    width: 152px;
+    cursor: inherit;
+    padding: 3px 5px;
+  }
+
+  button,
+  select {
+    font: inherit;
+    color: inherit;
+    background: var(--c-white-bg, var(--color-menu-bg));
+    border: 1px solid var(--c-border, var(--color-border));
+    border-radius: 4px;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--c-focus, var(--color-menu-fg));
+    outline-offset: 2px;
+  }
+
+  input[role='switch'] {
+    appearance: none;
+    flex: none;
+    width: 26px;
+    height: 16px;
+    margin: 0;
+    padding: 2px;
+    border: none;
+    border-radius: 8px;
+    background: var(--switch-track);
+    cursor: inherit;
+
+    &::before {
+      content: '';
+      display: block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--switch-thumb);
+      @media (prefers-reduced-motion: no-preference) {
+        transition: transform 140ms ease-out;
+      }
+    }
+
+    &:checked {
+      background: var(--switch-track-on);
+      &::before {
+        transform: translateX(10px);
+        background: var(--switch-thumb-on);
+      }
+    }
+
+    @media (forced-colors: active) {
+      appearance: auto;
+      &::before {
+        display: none;
+      }
+    }
+  }
+}

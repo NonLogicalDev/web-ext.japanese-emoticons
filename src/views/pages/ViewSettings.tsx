@@ -1,52 +1,68 @@
-import * as React from 'react'
+import { NoticeResets } from '../Notices'
+import { parseThemeVariant, useSettingsContext } from '../../store/settings'
+import styles from './ViewSettings.css?inline'
 
-import { useCallback, useContext } from 'react'
-import type {EventHandler} from 'react'
-
-import { useSettingsContext } from 'JEM/store/settings'
-
-export const EMSettingsPage = () => {
-  let { settings, setSettings } = useSettingsContext()
-
-  let changeCB = useCallback<EventHandler<any>>(
-    (e) => {
-      let target = e.target as any
-
-      if (target.name === 'disableTooltipHints') {
-        setSettings((settings) => {
-          return { ...settings, disableTooltipHints: target.checked }
-        })
-      }
-
-      if (target.name === 'enableOldStyle') {
-        setSettings((settings) => {
-          return { ...settings, oldStyle: target.checked }
-        })
-      }
-    },
-    [setSettings],
-  )
-
+export function EMSettingsPage() {
+  const { settings, setSettings } = useSettingsContext()
   return (
-    <section className={'view-settings-page'}>
-      <label title='This disables the tooltip hints appearing on mouse hover in the Kaomoji table'>
+    <section className='view-settings-page'>
+      <style>{styles}</style>
+      <label title='Disable hints when hovering over a kaomoji'>
+        Disable Hover Tooltips
         <input
+          role='switch'
           type='checkbox'
           name='disableTooltipHints'
+          aria-checked={settings.disableTooltipHints}
           checked={settings.disableTooltipHints}
-          onChange={changeCB}
+          onChange={({ target }) =>
+            setSettings({ ...settings, disableTooltipHints: target.checked })
+          }
         />
-        Disable Hover Tooltips
       </label>
-      <label title={'This enables old CSS Styles'}>
-        <input
-          type='checkbox'
-          name='enableOldStyle'
-          checked={settings.oldStyle}
-          onChange={changeCB}
-        />
-        Enable Old Style
+      <label>
+        Theme
+        <select
+          name='theme'
+          value={settings.oldStyle ? 'original' : 'modern'}
+          onChange={({ target }) =>
+            setSettings({ ...settings, oldStyle: target.value === 'original' })
+          }
+        >
+          <option value='original'>Version 1 (original)</option>
+          <option value='modern'>Version 2 (modern)</option>
+        </select>
       </label>
+      <label>
+        Theme Variant
+        <select
+          name='themeVariant'
+          value={settings.themeVariant}
+          onChange={({ target }) =>
+            setSettings({ ...settings, themeVariant: parseThemeVariant(target.value) })
+          }
+        >
+          <option value='light'>Light</option>
+          <option value='dark'>Dark</option>
+          <option value='system'>System</option>
+        </select>
+      </label>
+      {!settings.oldStyle && (
+        <label>
+          Show category icons
+          <input
+            role='switch'
+            type='checkbox'
+            name='showCategoryIcons'
+            aria-checked={settings.showCategoryIcons}
+            checked={settings.showCategoryIcons}
+            onChange={({ target }) =>
+              setSettings({ ...settings, showCategoryIcons: target.checked })
+            }
+          />
+        </label>
+      )}
+      <NoticeResets />
     </section>
   )
 }

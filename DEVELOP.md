@@ -1,0 +1,81 @@
+# Developing [Japanese Emoticons](README.md)
+
+## Install from source
+
+With Nix flakes enabled, run this in the checkout on Apple Silicon macOS or on x86-64 or ARM64 Linux.
+
+```sh
+nix run .#run-webext-build ./dist
+```
+
+Nix builds and tests the extension, copies the unpacked Chrome files into `./dist` and prints the Firefox ZIP path. You can pass a different destination. Use a dedicated directory because each update replaces its contents. The command accepts an empty directory or a previous build and refuses symlinks.
+
+| Browser | How to load the build |
+| --- | --- |
+| Chrome or Chromium | Open `chrome://extensions`, enable **Developer mode**, choose **Load unpacked** and select `dist/`. Click **Reload** after rebuilding. |
+| Firefox | Open `about:debugging#/runtime/this-firefox`, choose **Load Temporary Add-on** and select the Firefox ZIP printed by the command. Repeat after restarting Firefox. |
+
+Both archives are unsigned. Only the Firefox manifest includes Gecko settings.
+
+## Build and test
+
+The [flake](flake.nix) pins the build tools for `aarch64-darwin`, `aarch64-linux` and `x86_64-linux`. Nix provides Python for the build and installer scripts embedded in [default.nix](default.nix). The build fetches the [locked dependencies](bun.lock) into a fixed-output cache, installs them offline with lifecycle scripts disabled, checks TypeScript and runs Vite. [Packaging](src/build/package.ts) sorts the ZIP entries and normalizes their timestamps.
+
+```sh
+nix build .
+nix flake check
+nix build . --rebuild
+nix fmt -- --check default.nix flake.nix
+```
+
+`nix build .` creates a `result` link to the Nix package. It contains the unpacked extension in `result/dist/` and the archives `result/japaneseemoticons-2.0-chrome.zip` and `result/japaneseemoticons-2.0-firefox.zip`. The flake checks cover first installation, updates, custom destinations, stale file cleanup and rejection of unrelated files and symlinks.
+
+## Develop with Bun
+
+```sh
+nix develop
+bun install --frozen-lockfile --ignore-scripts
+bun run dev
+```
+
+Use `bun run watch` for a continuous unpacked build. Run `bun run test` to build and test locally, or `bun test` to check existing output. Local builds write to `dist/`. The tests create temporary ZIPs and remove them afterward. Reload the extension after changes.
+
+### Lint and formatting
+
+After installing the locked dependencies, run `nix develop -c bun run lint` from the checkout. The command runs both TypeScript projects, Prettier, Oxlint with React and accessibility checks, Statix, deadnix and Alejandra. Run `bun run fmt` inside the development shell to format the source files.
+
+### Styles
+
+Vite loads [shared CSS](src/theme.css) and the selected [Original](src/styles-old.css) or [Modern](src/styles.css) stylesheet as inline text. [Settings](src/views/pages/ViewSettings.css) has its own styles. Native nesting groups related selectors. The shared stylesheet sets the color scheme and each theme uses `light-dark()` for its palette. The [archived Less file](assets/design/reference.less) preserves the original artwork reference and stays outside the build.
+
+### Browser tests
+
+To exercise the [browser tests](src/tests/browsers.ts), put Chromium and Firefox on PATH or set `CHROMIUM` and `FIREFOX` to their executable paths. Run `nix build .` followed by `bun run test:browser` to test the package in `result/`. Set `OUT_DIR` to test another package directory. Each browser starts with a temporary profile. The test enables WebDriver system access only for the Firefox child process.
+
+The [tests](src/tests/) cover settings migration, malformed settings, row layout, packaging and Firefox manifest differences. Both browser suites simulate an upgrade from Version 1.2, check the welcome banner and category icons, and visit every group in both themes. They compare the displayed entries to the source collection and check for clipping. They also check theme persistence, clipboard failure and retry, the About page and the detached window.
+
+### Checking a Version 1 upgrade
+
+An in-place upgrade keeps the extension’s local storage. The [settings loader](src/store/settings.ts) recognizes a Version 1 `currentVersion` or, on older installs, a tutorial flag. It selects Original unless the user has already chosen a theme. The Version 2.0 welcome stays above navigation until dismissed. **Show Version 2.0 welcome again** restores it in Settings. Loading an unpacked copy under a different extension ID starts with a fresh profile.
+
+[Table layout](src/utils/table-layout.ts) follows Version 1.2 for Original and [the original dev-2.0 layout](https://github.com/NonLogicalDev/web-ext.japanese-emoticons/commit/93832f476852f3c1bf838ba4665e7383a1322635) for Modern. Original retains repeated entries because removing them moves other kaomoji. Both themes append previously missing entries after the familiar rows. Compare positions with the same browser and fonts because glyph widths affect column spans.
+
+### Adding notices
+
+Give each [notice](src/views/Notices.tsx) a permanent UUID in [notices.ts](src/store/notices.ts). Keep the ID when editing an existing message. The popup shows the first eligible notice whose ID is absent from `dismissedNoticeIds`. **About → Notices** lists every message without changing dismissal state.
+
+## Update dependencies
+
+After changing dependencies, commit the updated Bun lockfile. For each system, set `depsHash` in [default.nix](default.nix) to `lib.fakeHash`, run `nix build .` on that system, review the changed packages and replace the placeholder with the reported hash. The [Bun runtime](default.nix) follows the package manager version in [package.json](package.json). Update each system’s `runtimeHash` when changing that version.
+
+## Assets
+
+- [Public files](assets/public/) ship with the extension. This includes the manifest, icons, fonts, images and emoticon collection.
+- [Design files](assets/design/) include the original layered artwork, promotional graphics, icon archive and reference stylesheet.
+- [Screenshots](assets/screenshots/) include the current README images and the original 2013 captures. Each current view has a light and dark PNG captured at twice the popup’s display resolution.
+
+Vite copies only the public files. The Nix package excludes the design and screenshot directories from its source inputs.
+
+## Publishing
+
+See the [store checklist](docs/publish/README.md) for Chrome upload signing, Firefox source review, privacy disclosures and store listings.

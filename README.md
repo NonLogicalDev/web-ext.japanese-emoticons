@@ -1,12 +1,12 @@
 Japanese Emoticons
 ==================
-[chrome extension]
+[Chrome and Firefox extension]
 
 Extension that allows for very quick access to an extensive library of Japanese text based emojis.
 
 ### A humongous library of excellent text-bases emojis just a click away.
 
-A convenient way to access a humongous library of emoticons. Perfect for all kinds of online interactions. 
+A convenient way to access a humongous library of emoticons. Perfect for all kinds of online interactions.
 
 There is something magical about Japanese emojis, they are a bit funky but unlike western ones they really excel at conveying emotions, and at the same time supported everywhere where unicode is allowed(count it as everywhere by now).
 
@@ -16,10 +16,28 @@ Have pleasure using it. Those for whom it was written will certainly appreciate 
 
 Emojis are provided by JapaneseEmoticons.net.
 
-![screeenshot](http://i.imgur.com/nI75tBv.png)
+## Screenshots
 
-![screeenshot](http://i.imgur.com/AYNcTeB.png)
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/categories-dark.png">
+    <img src="assets/screenshots/categories-light.png" width="325" alt="Categories with Animal Emoticons highlighted">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/animals-dark.png">
+    <img src="assets/screenshots/animals-light.png" width="325" alt="Animal Emoticons with Cats highlighted">
+  </picture>
+</p>
 
-![screeenshot](http://i.imgur.com/H9tNI2T.png)
+<p>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/cats-dark.png">
+    <img src="assets/screenshots/cats-light.png" width="325" alt="Cat emoticons with the Click to copy hint">
+  </picture>
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/settings-dark.png">
+    <img src="assets/screenshots/settings-light.png" width="325" alt="Settings for hover tooltips, theme and theme variant">
+  </picture>
+</p>
 
-![screeenshot](http://i.imgur.com/8Gntqx3.png)
+[Build, install and develop the extension](DEVELOP.md)

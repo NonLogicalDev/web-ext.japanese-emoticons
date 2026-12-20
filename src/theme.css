@@ -1,0 +1,138 @@
+/* Follow OS changes while System is selected. */
+:root {
+  color-scheme: light;
+  --texture-filter: none;
+
+  &[data-variant='dark'] {
+    color-scheme: dark;
+    --texture-filter: invert(100%);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    &[data-variant='system'] {
+      color-scheme: dark;
+      --texture-filter: invert(100%);
+    }
+  }
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: light-dark(rgb(0 0 0 / 50%), rgb(255 255 255 / 50%))
+    light-dark(rgb(0 0 0 / 20%), rgb(255 255 255 / 12%));
+}
+
+/* Measure entries without changing the visible table or scroll area. */
+.view-smile-table-calc {
+  contain: strict;
+  height: 0;
+  visibility: hidden;
+  white-space: nowrap;
+
+  span {
+    display: inline-block;
+  }
+}
+
+.page-nav-widget button {
+  font: inherit;
+  border: 0;
+  cursor: pointer;
+}
+
+.widget-tooltip {
+  position: fixed;
+  width: max-content;
+  max-width: calc(100% - 8px);
+  pointer-events: none;
+  z-index: 101;
+  border-radius: 5px;
+  padding: 5px;
+  font-weight: bold;
+  transition: opacity 200ms;
+
+  @starting-style {
+    opacity: 0;
+  }
+}
+
+.version-welcome {
+  flex: none;
+  padding: 6px 10px 9px;
+  line-height: 1.35;
+  background: var(--c-sblue-bg, var(--color-menu-bg));
+  color: var(--c-sblue-fg, var(--color-menu-fg));
+  border-bottom: 1px solid var(--c-border, var(--color-border));
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13px;
+  }
+
+  code {
+    white-space: nowrap;
+    font-size: 12px;
+  }
+
+  button {
+    display: grid;
+    place-items: center;
+    margin: 0 -4px 0 auto;
+    padding: 4px;
+    border: 0;
+    color: inherit;
+    background: transparent;
+    cursor: pointer;
+    border-radius: 4px;
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 12%, transparent);
+    }
+  }
+
+  p {
+    margin: 3px 0 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}
+
+.view-about-page .notices-link {
+  display: inline-block;
+  padding: 6px 10px;
+  font-weight: bold;
+  color: inherit;
+}
+
+.view-notices article {
+  line-height: 1.4;
+  padding: 10px;
+  color: var(--c-text, var(--color-menu-fg));
+  background: var(--c-white-bg, var(--color-menu-bg));
+  border-bottom: 1px solid var(--c-border, var(--color-border));
+
+  h2 {
+    margin: 0;
+    font-size: 13px;
+  }
+
+  code {
+    font-size: 12px;
+    font-weight: normal;
+    white-space: nowrap;
+  }
+
+  p {
+    margin: 6px 0 0;
+  }
+
+  a {
+    color: inherit;
+    text-decoration: underline;
+  }
+}

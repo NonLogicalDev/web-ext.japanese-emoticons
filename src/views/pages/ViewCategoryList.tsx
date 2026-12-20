@@ -1,24 +1,23 @@
-import * as React from 'react'
+import { Link } from 'react-router'
+import { CategoryIcon } from './CategoryIcon'
+import { displayName } from '../../store/emoji'
 
-import {
-  Link,
-} from 'react-router-dom'
-
-interface EMCategory {
-  id?: string
-  name: string
-  path: string
-}
-
-export const EMViewCategoryList = (props: { prefix: string, categories: EMCategory[] }) => {
-  if (!props.categories) return
-
+export function EMViewCategoryList({
+  categories,
+  showIcons,
+}: {
+  categories: string[]
+  showIcons: boolean
+}) {
   return (
     <section className='view-category-list'>
       <ul className='widget-nav-list'>
-        {props.categories.map(({ id, name, path }) => (
-          <li key={id}>
-            <Link to={`${props.prefix}/${path}`}>{name}</Link>
+        {categories.map((key) => (
+          <li key={key}>
+            <Link to={key}>
+              {showIcons && <CategoryIcon category={key} />}
+              {displayName(key)}
+            </Link>
           </li>
         ))}
       </ul>

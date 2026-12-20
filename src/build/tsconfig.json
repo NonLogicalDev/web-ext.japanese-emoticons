@@ -1,0 +1,6 @@
+{
+  "extends": "../../tsconfig.json",
+  "compilerOptions": { "types": ["bun"], "target": "ES2023" },
+  "include": ["*.ts", "../tests/*.ts"],
+  "exclude": []
+}

@@ -1,73 +1,98 @@
-import {
-  useEffect,
-  createContext,
-  useState,
-  useContext,
-  useMemo,
-  createElement,
-} from 'react'
+import { createContext, createElement, useContext, useEffect, useState } from 'react'
+import type { Dispatch, ReactNode, SetStateAction } from 'react'
 
-export interface EMSettingsState {
-  disableTooltipHints?: boolean
-  oldStyle?: boolean
+import { type NoticeId, parseDismissals } from './notices'
+
+type ThemeVariant = 'light' | 'dark' | 'system'
+type Settings = {
+  disableTooltipHints: boolean
+  showCategoryIcons: boolean
+  oldStyle: boolean
+  dismissedNoticeIds: NoticeId[]
+  themeVariant: ThemeVariant
 }
 
-export type EMSettingsSetStateAction<S = EMSettingsState> = (prevState: S) => S
-export type EMSettingsDispatch<S = EMSettingsSetStateAction> = (action: S) => void
-
-export type EMSettingsContextValue = {
-  settings: EMSettingsState
-  setSettings: EMSettingsDispatch
+export function parseThemeVariant(value: unknown): ThemeVariant {
+  return value === 'light' || value === 'dark' ? value : 'system'
 }
 
-const SettingsContext = createContext<EMSettingsContextValue>(null)
+type SettingsContextValue = {
+  originalUser: boolean
+  settings: Settings
+  setSettings: Dispatch<SetStateAction<Settings>>
+}
 
-export function createSettingsProvider() {
-  return (props: { children: any }) => {
-    let [settings, setSettings] = useState<EMSettingsState>(initialSettingsState)
+const SettingsContext = createContext<SettingsContextValue | null>(null)
 
-    // Persist settings on every change.
-    useEffect(() => persistSettings(settings), [settings])
-
-    // Set up context value.
-    let contextValue = useMemo<EMSettingsContextValue>(
-      () => ({
-        settings: settings,
-        setSettings: setSettings,
-      }),
-      [settings, setSettings],
-    )
-
-    return createElement(
-      SettingsContext.Provider,
-      { value: contextValue },
-      props.children,
-    )
+export function parseSettings(raw: string | null, originalUser = false): Settings {
+  const defaults: Settings = {
+    disableTooltipHints: true,
+    showCategoryIcons: false,
+    oldStyle: originalUser,
+    dismissedNoticeIds: [],
+    themeVariant: 'system',
+  }
+  try {
+    const saved: unknown = JSON.parse(raw ?? '{}')
+    if (!saved || typeof saved !== 'object') return defaults
+    return {
+      disableTooltipHints:
+        'disableTooltipHints' in saved ? saved.disableTooltipHints !== false : true,
+      showCategoryIcons: 'showCategoryIcons' in saved && saved.showCategoryIcons === true,
+      dismissedNoticeIds: parseDismissals(saved),
+      oldStyle:
+        'oldStyle' in saved && typeof saved.oldStyle === 'boolean'
+          ? saved.oldStyle
+          : defaults.oldStyle,
+      themeVariant: parseThemeVariant(
+        'themeVariant' in saved ? saved.themeVariant : undefined,
+      ),
+    }
+  } catch {
+    return defaults
   }
 }
 
-export function useSettingsContext(): EMSettingsContextValue {
-  return useContext(SettingsContext)
+// Version tracking started in 1.1.7. Earlier installs can have only a tutorial flag.
+// The saved theme takes precedence, including an explicit switch back to Modern.
+export function isOriginalUser(storage: Pick<Storage, 'getItem'>) {
+  const version = storage.getItem('currentVersion')
+  return version
+    ? /^1(?:\.\d+)*$/.test(version)
+    : ['readTheTutorial', 'readTheClipTip', 'tutorialShown'].some(
+        (key) => storage.getItem(key) !== null,
+      )
 }
 
-// ----------------------------------------------------------------------
+export function SettingsProvider({ children }: { children: ReactNode }) {
+  const [originalUser] = useState(() => isOriginalUser(localStorage))
+  const [settings, setSettings] = useState(() =>
+    parseSettings(localStorage.getItem('settings'), originalUser),
+  )
+  useEffect(() => {
+    localStorage.setItem('settings', JSON.stringify(settings))
+  }, [settings])
 
-const defaultSettings = (): EMSettingsState => ({
-  disableTooltipHints: true,
-})
+  // A detached picker can outlive the popup. Keep it from writing an old
+  // dismissal or theme back to storage when another preference changes.
+  useEffect(() => {
+    function sync(event: StorageEvent) {
+      if (event.key === 'settings')
+        setSettings(parseSettings(localStorage.getItem('settings'), originalUser))
+    }
+    window.addEventListener('storage', sync)
+    return () => window.removeEventListener('storage', sync)
+  }, [originalUser])
 
-function initialSettingsState() {
-  let initialValue: EMSettingsState = loadSettings()
-  return initialValue ? initialValue : defaultSettings()
+  return createElement(
+    SettingsContext.Provider,
+    { value: { settings, setSettings, originalUser } },
+    children,
+  )
 }
 
-function loadSettings(): EMSettingsState {
-  try {
-    return JSON.parse(window.localStorage.getItem('settings'))
-  } catch {}
-  return null
-}
-
-function persistSettings(settings: EMSettingsState) {
-  return window.localStorage.setItem('settings', JSON.stringify(settings))
+export function useSettingsContext() {
+  const context = useContext(SettingsContext)
+  if (!context) throw new Error('Missing SettingsProvider')
+  return context
 }
