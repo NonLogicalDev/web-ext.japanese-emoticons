@@ -1,4 +1,4 @@
-# JapaneseEmoticons 2.0 reviewer instructions
+# JapaneseEmoticons 2.0.1 reviewer instructions
 
 Use Linux x86-64 with Bun 1.5.0. Extract the source ZIP into an empty directory and run these commands from the directory containing package.json. The install needs access to the npm registry. The build uses the checked-in lockfile and runs Vite and TypeScript through Bun.
 
@@ -9,7 +9,7 @@ bun src/build/package.ts out
 bun test
 ```
 
-Compare `out/japaneseemoticons-2.0-firefox.zip` with the submitted Firefox package. The Chrome ZIP contains the same files with a different manifest. The build needs no credentials or signing keys.
+Compare `out/japaneseemoticons-2.0.1-firefox.zip` with the submitted Firefox package. The Chrome ZIP contains the same files with a different manifest. The build needs no credentials or signing keys.
 
 Alternatively, with Nix and flakes enabled, run `nix build 'path:.'` from the extracted directory. The ZIPs appear under `result/`. The flake pins Bun, installs the locked dependencies and runs the tests.
 

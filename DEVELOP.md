@@ -28,7 +28,7 @@ nix build . --rebuild
 nix fmt -- --check default.nix flake.nix
 ```
 
-`nix build .` creates a `result` link to the Nix package. It contains the unpacked extension in `result/dist/` and the archives `result/japaneseemoticons-2.0-chrome.zip` and `result/japaneseemoticons-2.0-firefox.zip`. The flake checks cover first installation, updates, custom destinations, stale file cleanup and rejection of unrelated files and symlinks.
+`nix build .` creates a `result` link to the Nix package. It contains the unpacked extension in `result/dist/` and the archives `result/japaneseemoticons-2.0.1-chrome.zip` and `result/japaneseemoticons-2.0.1-firefox.zip`. The flake checks cover first installation, updates, custom destinations, stale file cleanup and rejection of unrelated files and symlinks.
 
 ## Develop with Bun
 
@@ -75,6 +75,22 @@ After changing dependencies, commit the updated Bun lockfile. For each system, s
 - [Screenshots](assets/screenshots/) include the current README images and the original 2013 captures. Each current view has a light and dark PNG captured at twice the popup’s display resolution.
 
 Vite copies only the public files. The Nix package excludes the design and screenshot directories from its source inputs.
+
+### Extension icons
+
+The [grayscale SVG](assets/design/icons/appicon-gray.svg) supplies the 16 and 19 px toolbar icons. The [red SVG](assets/design/icons/appicon-red.svg) supplies the larger sizes. Both use paths for the face so the rendering is independent of installed fonts.
+
+After editing either SVG, run `nix shell --inputs-from . nixpkgs#librsvg` from the project root. In that shell, regenerate the packaged PNGs with the following commands.
+
+```sh
+for size in 16 19 32 48 98 128; do
+  variant=red
+  if [ "$size" -lt 32 ]; then variant=gray; fi
+  rsvg-convert -w "$size" -h "$size" -o "assets/public/icons/appicon$size.png" "assets/design/icons/appicon-$variant.svg"
+done
+```
+
+For the 64 px Firefox listing icon, run `rsvg-convert -w 64 -h 64 -o release/2.0.1/store/icon-64.png assets/design/icons/appicon-red.svg` with the store kit in place. Review the icons against light and dark backgrounds before rebuilding.
 
 ## Publishing
 

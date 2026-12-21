@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="128" height="128" viewBox="0 0 128 128">
+  <title>JapaneseEmoticons — classic red</title>
+  <defs>
+    <clipPath id="disc">
+      <circle cx="64.5" cy="64.5" r="50.5"/>
+    </clipPath>
+    <path id="eye" d="M11 71 25 40h4.5l14 31h-4.7L27.25 45.5 15.7 71Z"/>
+    <g id="face">
+      <use xlink:href="#eye"/>
+      <use xlink:href="#eye" transform="translate(130 0) scale(-1 1)"/>
+      <path d="M48 89h34v4H48Z"/>
+    </g>
+    <path id="parenthesis" d="M11 35.5H16C3.8 52 3.8 80 16 97.5H11C-1.7 80 -1.7 52 11 35.5Z"/>
+  </defs>
+  <g clip-path="url(#disc)">
+    <path fill="#d03535" d="M0 0h128v128H0Z"/>
+    <circle cx="52" cy="51" r="53" fill="#ca1a1a"/>
+    <use xlink:href="#face" y="4" fill="#d97575"/>
+  </g>
+  <use xlink:href="#face"/>
+  <use xlink:href="#parenthesis"/>
+  <use xlink:href="#parenthesis" transform="translate(128 0) scale(-1 1)"/>
+</svg>

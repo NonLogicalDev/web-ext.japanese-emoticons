@@ -18,6 +18,10 @@ Open the picker, choose a category and click a face to copy it. Paste it anywher
 
 With thanks to JapaneseEmoticons.net and Jamieism.com for the kaomoji.
 
+## Version 2.0.1 release notes
+
+The original (^_^) icon is back. The small toolbar icons are gray, and the larger icons are red.
+
 ## Version 2.0 release notes
 
 This is me, the same original developer from 2013. (ﾉ◕ヮ◕)ﾉ*:･ﾟ✧

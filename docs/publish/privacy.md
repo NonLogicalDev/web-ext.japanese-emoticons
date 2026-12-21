@@ -1,6 +1,6 @@
-# JapaneseEmoticons 2.0 privacy policy
+# JapaneseEmoticons 2.0.1 privacy policy
 
-JapaneseEmoticons 2.0 works offline. The extension sends no usage reports, analytics or personal data to the developer or third parties. It has no ads or trackers.
+JapaneseEmoticons 2.0.1 works offline. The extension sends no usage reports, analytics or personal data to the developer or third parties. It has no ads or trackers.
 
 ## What stays on your device
 

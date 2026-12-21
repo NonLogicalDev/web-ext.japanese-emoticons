@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink"
+     width="19" height="19" viewBox="0 0 19 19">
+  <title>JapaneseEmoticons — classic grayscale</title>
+  <defs>
+    <path id="eye" d="M2 10 4 5h1l2 5H6.05L4.5 6.15 2.95 10Z"/>
+    <g id="face">
+      <use xlink:href="#eye"/>
+      <use xlink:href="#eye" transform="translate(19 0) scale(-1 1)"/>
+      <path d="M7 13.1h5v.9H7Z"/>
+    </g>
+    <path id="parenthesis" d="M1.4 5H2.6Q-.5 9.5 2.6 14H1.4Q-1.6 9.5 1.4 5Z"/>
+  </defs>
+  <circle cx="9.5" cy="9.5" r="7.65" fill="#9e9e9e"/>
+  <use xlink:href="#face" y="1" fill="#d0d0d0"/>
+  <use xlink:href="#face"/>
+  <use xlink:href="#parenthesis"/>
+  <use xlink:href="#parenthesis" transform="translate(19 0) scale(-1 1)"/>
+</svg>

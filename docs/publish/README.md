@@ -1,4 +1,4 @@
-# Publish JapaneseEmoticons 2.0
+# Publish JapaneseEmoticons 2.0.1
 
 Keep the existing [Chrome Web Store item](https://chromewebstore.google.com/detail/japaneseemoticons/fomablkkbmbjodfinocpjfakdieacgji) so installed copies receive the update.
 
@@ -18,7 +18,7 @@ Keep the existing [Chrome Web Store item](https://chromewebstore.google.com/deta
 
    ```sh
    chmod 600 "$key"
-   openssl pkey -in "$key" -pubout | cmp - release/2.0/chrome/upload-public.pem
+   openssl pkey -in "$key" -pubout | cmp - release/2.0.1/chrome/upload-public.pem
    ```
 
 3. A successful comparison prints nothing and exits with status zero. Resolve any mismatch before enrollment. Keep the vault copy and remove temporary private copies after checking recovery.
