@@ -157,7 +157,7 @@ body {
   .page-nav-widget {
     .button {
       color: inherit;
-      background-color: transparent;
+      background-color: var(--c-grey-bg);
       &:hover,
       &:has(+ #page-actions:popover-open) {
         background-color: var(--c-sgrey-bg);

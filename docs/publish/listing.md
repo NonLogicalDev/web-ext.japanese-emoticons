@@ -43,6 +43,6 @@ Version 2.0 removes analytics and works offline.
 ## Screenshot captions
 
 1. Animal Emoticons and the copy confirmation in Cats.
-2. Categories and Negative Feelings with icons enabled in dark mode.
+2. Favorites with pinned and frequently used kaomoji in dark mode.
 3. Animal Emoticons and Bears in the original theme.
-4. Settings in light and dark mode.
+4. Settings in English and Japanese, in light and dark mode.

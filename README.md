@@ -33,25 +33,25 @@ Emojis are provided by JapaneseEmoticons.net and jamieism.com.
 
 ## Screenshots
 
-<p>
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/categories-dark.png">
-    <img src="assets/screenshots/categories-light.png" width="325" alt="Categories with Animal Emoticons highlighted">
+    <img src="assets/screenshots/categories-light.png" width="325" align="top" alt="Favorites and categories with Animal Emoticons highlighted">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/animals-dark.png">
-    <img src="assets/screenshots/animals-light.png" width="325" alt="Animal Emoticons with Cats highlighted">
+    <img src="assets/screenshots/animals-light.png" width="325" align="top" alt="Animal Emoticons with Cats highlighted">
   </picture>
 </p>
 
-<p>
+<p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/cats-dark.png">
-    <img src="assets/screenshots/cats-light.png" width="325" alt="Cat emoticons with the Click to copy hint">
+    <img src="assets/screenshots/cats-light.png" width="325" align="top" alt="Cat kaomoji with a pinned favorite and the Copied confirmation">
   </picture>
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="assets/screenshots/settings-dark.png">
-    <img src="assets/screenshots/settings-light.png" width="325" alt="Settings for hover tooltips, theme and theme variant">
+    <img src="assets/screenshots/settings-light.png" width="325" align="top" alt="Settings with the 2026 feature preset, language, Favorites and Custom Lists">
   </picture>
 </p>
 
