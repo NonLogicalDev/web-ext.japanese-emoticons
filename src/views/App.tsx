@@ -1,8 +1,11 @@
+import { FavoritesProvider, useFavorites } from '../store/FavoritesProvider'
+import { CustomListsPage, FavoritesPage } from './pages/ViewFavorites'
+import favoriteStyles from './Favorites.css?inline'
 import { useLayoutEffect } from 'react'
-import { MemoryRouter, Route, Routes, useNavigate, useParams } from 'react-router'
+import { MemoryRouter, Navigate, Route, Routes, useParams } from 'react-router'
 import { NoticeBanner, NoticesPage } from './Notices'
-import { EMViewPage, type WidgetSpec } from './ViewPage'
-import { SettingsProvider, useSettingsContext } from '../store/settings'
+import { EMViewPage } from './ViewPage'
+import { SettingsProvider, useMessages, useSettingsContext } from '../store/settings'
 import { displayName, useEmojiStore } from '../store/emoji'
 import {
   EMAboutPage,
@@ -16,36 +19,43 @@ import classicTheme from '../styles-old.css?inline'
 
 export default function App() {
   return (
-    <SettingsProvider>
-      <MemoryRouter initialEntries={['/list']}>
-        <AppRoutes />
-      </MemoryRouter>
+    <SettingsProvider uiLanguage={globalThis.chrome?.i18n?.getUILanguage?.() ?? 'en'}>
+      <FavoritesProvider>
+        <Picker />
+      </FavoritesProvider>
     </SettingsProvider>
   )
 }
 
+function Picker() {
+  const { data } = useFavorites()
+  return (
+    <MemoryRouter
+      initialEntries={data.enabled && data.startup ? ['/list', '/favorites'] : ['/list']}
+    >
+      <AppRoutes />
+    </MemoryRouter>
+  )
+}
+
 function AppRoutes() {
-  const { settings } = useSettingsContext()
+  const t = useMessages()
+  const { settings, language } = useSettingsContext()
   useLayoutEffect(() => {
     document.documentElement.dataset.variant = settings.themeVariant
-  }, [settings.themeVariant])
-  const navigate = useNavigate()
-  const back = {
-    content: 'Back',
-    hint: 'Go to the previous page',
-    action: () => navigate(-1),
-  }
-
+    document.documentElement.lang = language
+  }, [settings.themeVariant, language])
   return (
     <>
       <style>{sharedTheme}</style>
       <style>{settings.oldStyle ? classicTheme : currentTheme}</style>
+      <style>{favoriteStyles}</style>
       <NoticeBanner />
       <Routes>
         <Route
           path='/about/notices'
           element={
-            <EMViewPage title='Notices' widgets={[back]}>
+            <EMViewPage title={t.notices}>
               <NoticesPage />
             </EMViewPage>
           }
@@ -53,7 +63,7 @@ function AppRoutes() {
         <Route
           path='/about'
           element={
-            <EMViewPage title='About' widgets={[back]}>
+            <EMViewPage title={t.about}>
               <EMAboutPage />
             </EMViewPage>
           }
@@ -61,75 +71,69 @@ function AppRoutes() {
         <Route
           path='/settings'
           element={
-            <EMViewPage title='Settings' widgets={[back]}>
+            <EMViewPage title={t.settings}>
               <EMSettingsPage />
             </EMViewPage>
           }
         />
-        <Route path='/list/:category?/:group?' element={<Library back={back} />} />
+        <Route path='/favorites' element={<FavoritesPage />} />
+        <Route path='/settings/lists' element={<CustomListsPage />} />
+        <Route path='/list/:category?/:group?' element={<Library />} />
       </Routes>
     </>
   )
 }
 
-function detach() {
-  if (globalThis.chrome?.windows) {
-    void chrome.windows.create({
-      url: 'index.html',
-      type: 'popup',
-      width: 330,
-      height: 550,
-    })
-    return
-  }
-  window.open('index.html', '_blank', 'popup,width=330,height=550,noopener')
-}
-
-function Library({ back }: { back: WidgetSpec }) {
-  const navigate = useNavigate()
+function Library() {
+  const t = useMessages()
   const { category, group } = useParams()
   const { settings } = useSettingsContext()
   const { data, error } = useEmojiStore()
-  const widgets: WidgetSpec[] = [
-    {
-      content: <i className='codicon codicon-multiple-windows' />,
-      hint: 'Detach the extension',
-      action: detach,
-    },
-    {
-      content: <i className='codicon codicon-question' />,
-      hint: 'About this extension',
-      action: () => navigate('/about'),
-    },
-    {
-      content: <i className='codicon codicon-gear' />,
-      hint: 'Extension settings',
-      action: () => navigate('/settings'),
-    },
-  ]
-  if (category) widgets.push(back)
+  const { data: favorites } = useFavorites()
+  const toolbar = { back: Boolean(category), more: true }
 
-  if (error) return <EMViewPage title='Could not load emoticons' widgets={widgets} />
-  if (!data) return <EMViewPage title='Loading...' widgets={widgets} />
+  if (error) return <EMViewPage title={t.loadError} {...toolbar} />
+  if (!data) return <EMViewPage title={t.loading} {...toolbar} />
 
+  const custom = category === 'custom'
+  if (custom && (!favorites.showCustom || !favorites.lists.length))
+    return <Navigate to='/list' replace />
   const groups = category ? data[category] : undefined
-  const content = group ? groups?.[group] : undefined
-  if ((category && !groups) || (group && !content)) {
-    return <EMViewPage title='Group not found' widgets={widgets} />
+  const list = custom ? favorites.lists.find((item) => item.id === group) : undefined
+  const entries = group ? (list?.entries ?? groups?.[group]?.list) : undefined
+  if ((category && !custom && !groups) || (group && !entries)) {
+    return <EMViewPage title={t.missingGroup} {...toolbar} />
+  }
+
+  const names: Readonly<Record<string, string>> = t.library
+  const label = (id: string) => names[id] ?? displayName(id)
+  const title =
+    list?.name ?? (custom ? t.custom : category ? label(group ?? category) : t.categories)
+  if (entries) {
+    return (
+      <EMViewPage title={t.heading(title)} {...toolbar}>
+        {entries.length ? (
+          <EMViewSmileTable key={group} entries={entries} preserveOrder={custom} />
+        ) : (
+          <p>{t.emptyList}</p>
+        )}
+      </EMViewPage>
+    )
+  }
+
+  const categories = custom
+    ? favorites.lists.map(({ id, name }) => ({ id, name, icon: 'custom_list' }))
+    : Object.keys(groups ?? data).map((id) => ({ id, name: label(id), icon: id }))
+  if (!category && favorites.showCustom && favorites.lists.length) {
+    categories.push({ id: 'custom', name: t.custom, icon: 'custom' })
   }
   return (
-    <EMViewPage
-      title={displayName(group ?? category ?? 'categories') + ':'}
-      widgets={widgets}
-    >
-      {content ? (
-        <EMViewSmileTable key={group} content={content} />
-      ) : (
-        <EMViewCategoryList
-          categories={Object.keys(groups ?? data)}
-          showIcons={!settings.oldStyle && settings.showCategoryIcons}
-        />
-      )}
+    <EMViewPage title={t.heading(title)} {...toolbar}>
+      <EMViewCategoryList
+        showFavorites={!category && favorites.enabled}
+        categories={categories}
+        showIcons={settings.showCategoryIcons}
+      />
     </EMViewPage>
   )
 }

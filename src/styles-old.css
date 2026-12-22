@@ -12,10 +12,6 @@
   --color-widget-button-fg: light-dark(black, white);
   --color-widget-button-bg: light-dark(rgba(0, 0, 0, 0.15), rgba(255, 255, 255, 0.3));
 
-  --color-tooltip-fg: light-dark(white, black);
-  --color-tooltip-alt-fg: white;
-  --color-tooltip-bg: light-dark(rgba(0, 0, 0, 0.95), rgba(255, 255, 255, 0.95));
-
   --color-border: light-dark(rgb(179, 179, 179), rgb(76, 76, 76));
   --color-border-table-shadow: light-dark(rgba(255, 255, 255, 0.5), rgba(0, 0, 0, 0.5));
   --color-border-table: light-dark(rgb(200, 200, 200), rgb(55, 55, 55));
@@ -91,41 +87,10 @@ body {
 }
 
 .page-nav {
-  width: 100%;
-  padding: 10px;
   margin-bottom: 0.5em;
-
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-
   border-bottom: 5px solid var(--color-border);
-
-  z-index: 100;
-
   color: var(--color-menu-fg);
   background: var(--color-menu-bg);
-
-  .page-nav-title {
-    margin: 0;
-    font-weight: bold;
-
-    font-size: 1.2em;
-  }
-
-  .page-nav-widget {
-    font-size: 1em;
-    .codicon {
-      display: block;
-      border: none;
-    }
-    .button {
-      padding: 4px;
-      border-radius: 4px;
-      display: inline-block;
-      text-decoration: none;
-    }
-  }
 }
 
 .page-view {
@@ -207,8 +172,12 @@ body {
 
       a {
         flex-grow: 1;
-        display: block;
+        min-width: 0;
         padding: 10px;
+
+        .category-icon {
+          opacity: 0.7;
+        }
 
         text-decoration: none;
         color: inherit;
@@ -221,78 +190,14 @@ body {
   }
 }
 
-.view-smile-table {
-  width: 315px;
-  font-size: 0.9em;
-  font-family: Helvetica, Arial, sans-serif;
-
-  .subheading {
-    font-size: 1.2em;
-    text-transform: uppercase;
-    padding: 2px 5px;
-    margin: 0;
+.widget-smile-table td {
+  border-color: var(--color-border-table);
+  box-shadow: inset 1px 1px var(--color-border-table-shadow);
+  &:hover {
+    box-shadow: none;
   }
-
-  table {
-    width: 100%;
-    table-layout: fixed;
-    border-collapse: collapse;
-
-    td {
-      /* V1 used 30px content height plus padding and collapsed borders. */
-      height: 33px;
-      padding: 0;
-      margin: 0;
-      white-space: nowrap;
-      overflow: hidden;
-
-      box-shadow: inset 1px 1px var(--color-border-table-shadow);
-      border: 1px solid var(--color-border-table);
-
-      text-align: center;
-
-      &:hover {
-        box-shadow: none;
-      }
-      button {
-        &:active {
-          outline-width: 2px;
-        }
-      }
-    }
-  }
-
-  .widget-expanded-button {
-    /* Allow tall fallback glyphs to expand the row as they did in V1. */
-    display: block;
-    width: 100%;
-    min-height: 32px;
-    padding: 1px 0;
-    margin: 0;
-
-    font-size: inherit;
-    font-family: inherit;
-
-    user-select: none;
-    text-decoration: none;
-    background: none;
-
-    border: 0;
-  }
-}
-
-.widget-tooltip {
-  color: var(--color-tooltip-fg);
-  background-color: var(--color-tooltip-bg);
-  transition-duration: 300ms;
-
-  &.widget-tooltip-success {
-    color: var(--color-tooltip-alt-fg);
-    background: var(--gradient-button-active);
-  }
-  &.widget-tooltip-error {
-    color: var(--color-tooltip-alt-fg);
-    background: var(--gradient-button-error);
+  button:active {
+    outline-width: 2px;
   }
 }
 
@@ -308,12 +213,21 @@ body {
 }
 
 /* Let the list scroll below the welcome and navigation in a toolbar popup. */
-#app:has(> .version-welcome) {
+#app:has(> .version-welcome, .view-custom-lists) {
   display: flex;
   flex-direction: column;
   max-height: 496px;
 
   .page-nav {
     flex: none;
+  }
+}
+
+/* Modal dialogs do not contribute to popup sizing. Allow for the 2px body margins. */
+#app:has(.view-custom-lists) {
+  height: 496px;
+
+  .page-view {
+    flex: 1;
   }
 }

@@ -1,8 +1,9 @@
 {
     "manifest_version": 3,
     "name": "JapaneseEmoticons",
-    "version": "2.0.1",
-    "description": "A humongous library of excellent text-based kaomojis just a click away.",
+    "version": "2.1.0",
+    "default_locale": "en",
+    "description": "__MSG_extensionDescription__",
     "icons": {
         "16": "icons/appicon16.png",
         "19": "icons/appicon19.png",
@@ -20,7 +21,7 @@
             "98": "icons/appicon98.png",
             "128": "icons/appicon128.png"
         },
-        "default_title": "Japanese Kaomojis",
+        "default_title": "__MSG_actionTitle__",
         "default_popup": "index.html"
     }
 }

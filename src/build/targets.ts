@@ -3,6 +3,7 @@ import manifest from '../../assets/public/manifest.json'
 export const firefoxId = 'japanese-emoticons@nonlogical.dev'
 export const firefoxManifest = {
   ...manifest,
+  optional_permissions: ['downloads'],
   browser_specific_settings: {
     gecko: {
       id: firefoxId,

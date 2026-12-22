@@ -54,6 +54,22 @@ test('Chrome can resolve the popup, local scripts, icons and fonts', () => {
   expect(popup).not.toMatch(/<script[^>]*>\s*[^<\s]/)
 })
 
+test('both browser packages contain English and Japanese toolbar text', () => {
+  expect(manifest.default_locale).toBe('en')
+  const firefox = unzipSync(readFileSync(join(directory, archive('firefox'))))
+  for (const language of ['en', 'ja']) {
+    const path = '_locales/' + language + '/messages.json'
+    expect(zipEntry(firefox, path)).toEqual(zipEntry(zip, path))
+    const labels = JSON.parse(text(path))
+    for (const token of [manifest.description, manifest.action.default_title]) {
+      const key = token.match(/^__MSG_(.+)__$/)?.[1] ?? ''
+      expect(labels[key].message).toMatch(
+        language === 'ja' ? /[ぁ-んァ-ン一-龯]/ : /[a-z]/,
+      )
+    }
+  }
+})
+
 test('no analytics or host permissions ship in the production bundle', () => {
   expect(manifest).not.toHaveProperty('host_permissions')
   expect(manifest).not.toHaveProperty('permissions')
@@ -80,13 +96,15 @@ test('all categories and their kaomoji survive packaging', () => {
   }
 })
 
-test('Firefox shares the production bundle and adds only its browser settings', () => {
+test('only Firefox requests optional downloads access for Save As', () => {
   const firefox = unzipSync(readFileSync(join(directory, archive('firefox'))))
   expect(Object.keys(firefox)).toEqual(Object.keys(zip))
-  const { browser_specific_settings, ...shared } = JSON.parse(
+  const { browser_specific_settings, optional_permissions, ...shared } = JSON.parse(
     new TextDecoder().decode(zipEntry(firefox, 'manifest.json')),
   )
   expect(shared).toEqual(manifest)
+  expect(manifest).not.toHaveProperty('optional_permissions')
+  expect(optional_permissions).toEqual(['downloads'])
   expect(browser_specific_settings).toEqual(firefoxManifest.browser_specific_settings)
   for (const file in firefox) {
     if (file !== 'manifest.json')

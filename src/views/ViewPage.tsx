@@ -1,45 +1,103 @@
-import { Fragment, type ReactNode } from 'react'
+import { useMessages } from '../store/settings'
+import type { ReactNode } from 'react'
+import { useNavigate } from 'react-router'
 
-export type WidgetSpec = {
-  action: () => void
-  hint: string
-  content: ReactNode
+function detach() {
+  if (globalThis.chrome?.windows) {
+    void chrome.windows.create({
+      url: 'index.html',
+      type: 'popup',
+      width: 330,
+      height: 550,
+    })
+    return
+  }
+  window.open('index.html', '_blank', 'popup,width=330,height=550,noopener')
 }
 
-export const EMViewPage = (props: {
-  title: string
-  widgets?: WidgetSpec[]
-  children?: ReactNode
-}) => {
+function MoreActions() {
+  const t = useMessages()
+  const navigate = useNavigate()
   return (
-    <Fragment>
-      <nav className='page-nav'>
-        <h1 className='page-nav-title'>{props.title}</h1>
-        <div className='page-nav-widget'>{renderWidgetSpecs(props.widgets)}</div>
-      </nav>
-      <main className='page-view'>{props.children}</main>
-    </Fragment>
+    <>
+      <button
+        type='button'
+        className='button'
+        aria-label={t.more}
+        popoverTarget='page-actions'
+      >
+        <i className='codicon codicon-three-bars' aria-hidden='true' />
+      </button>
+      <div
+        id='page-actions'
+        popover='auto'
+        onBeforeToggle={(event) => {
+          if (event.newState !== 'open') return
+          const menu = event.currentTarget
+          const bar = menu.parentElement!.getBoundingClientRect()
+          menu.style.top = bar.bottom + 5 + 'px'
+          menu.style.right = window.innerWidth - bar.right + 'px'
+        }}
+      >
+        <button
+          type='button'
+          aria-label={t.settings}
+          onClick={() => navigate('/settings')}
+        >
+          <i className='codicon codicon-gear' /> {t.settings}
+        </button>
+        <button
+          type='button'
+          aria-label={t.detach}
+          popoverTarget='page-actions'
+          popoverTargetAction='hide'
+          onClick={detach}
+        >
+          <i className='codicon codicon-multiple-windows' /> {t.detach}
+        </button>
+        <button type='button' aria-label={t.about} onClick={() => navigate('/about')}>
+          <i className='codicon codicon-question' /> {t.about}
+        </button>
+      </div>
+    </>
   )
 }
 
-function renderWidgetSpecs(widgets?: WidgetSpec[]) {
-  if (!widgets) return null
+export function EMViewPage({
+  title,
+  actions,
+  more = false,
+  back = true,
+  children,
+}: {
+  title: string
+  actions?: ReactNode
+  more?: boolean
+  back?: boolean
+  children?: ReactNode
+}) {
+  const t = useMessages()
+  const navigate = useNavigate()
   return (
-    <Fragment>
-      {widgets.map((w, idx) => (
-        <Fragment key={w.hint}>
-          {idx > 0 ? ' ' : null}
-          <button
-            type='button'
-            title={w.hint}
-            aria-label={w.hint}
-            className='button'
-            onClick={w.action}
-          >
-            {w.content}
-          </button>
-        </Fragment>
-      ))}
-    </Fragment>
+    <>
+      <nav className='page-nav'>
+        <h1 className='page-nav-title'>{title}</h1>
+        <div className='page-nav-widget'>
+          {actions}
+          {more && <MoreActions />}
+          {back && (
+            <button
+              type='button'
+              aria-label={t.back}
+              className='button'
+              onClick={() => navigate(-1)}
+            >
+              {t.back}
+            </button>
+          )}
+        </div>
+      </nav>
+      <main className='page-view'>{children}</main>
+    </>
   )
 }

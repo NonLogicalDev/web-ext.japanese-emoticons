@@ -1,11 +1,18 @@
 import { createContext, createElement, useContext, useEffect, useState } from 'react'
 import type { Dispatch, ReactNode, SetStateAction } from 'react'
 
+import {
+  messages,
+  parseLanguage,
+  resolveLanguage,
+  type Language,
+  type LanguagePreference,
+} from '../i18n'
 import { type NoticeId, parseDismissals } from './notices'
 
 type ThemeVariant = 'light' | 'dark' | 'system'
 type Settings = {
-  disableTooltipHints: boolean
+  language: LanguagePreference
   showCategoryIcons: boolean
   oldStyle: boolean
   dismissedNoticeIds: NoticeId[]
@@ -17,6 +24,7 @@ export function parseThemeVariant(value: unknown): ThemeVariant {
 }
 
 type SettingsContextValue = {
+  language: Language
   originalUser: boolean
   settings: Settings
   setSettings: Dispatch<SetStateAction<Settings>>
@@ -26,7 +34,7 @@ const SettingsContext = createContext<SettingsContextValue | null>(null)
 
 export function parseSettings(raw: string | null, originalUser = false): Settings {
   const defaults: Settings = {
-    disableTooltipHints: true,
+    language: 'auto',
     showCategoryIcons: false,
     oldStyle: originalUser,
     dismissedNoticeIds: [],
@@ -36,8 +44,7 @@ export function parseSettings(raw: string | null, originalUser = false): Setting
     const saved: unknown = JSON.parse(raw ?? '{}')
     if (!saved || typeof saved !== 'object') return defaults
     return {
-      disableTooltipHints:
-        'disableTooltipHints' in saved ? saved.disableTooltipHints !== false : true,
+      language: parseLanguage('language' in saved ? saved.language : undefined),
       showCategoryIcons: 'showCategoryIcons' in saved && saved.showCategoryIcons === true,
       dismissedNoticeIds: parseDismissals(saved),
       oldStyle:
@@ -64,7 +71,13 @@ export function isOriginalUser(storage: Pick<Storage, 'getItem'>) {
       )
 }
 
-export function SettingsProvider({ children }: { children: ReactNode }) {
+export function SettingsProvider({
+  children,
+  uiLanguage,
+}: {
+  children: ReactNode
+  uiLanguage: string
+}) {
   const [originalUser] = useState(() => isOriginalUser(localStorage))
   const [settings, setSettings] = useState(() =>
     parseSettings(localStorage.getItem('settings'), originalUser),
@@ -84,9 +97,10 @@ export function SettingsProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', sync)
   }, [originalUser])
 
+  const language = resolveLanguage(settings.language, uiLanguage)
   return createElement(
     SettingsContext.Provider,
-    { value: { settings, setSettings, originalUser } },
+    { value: { language, settings, setSettings, originalUser } },
     children,
   )
 }
@@ -95,4 +109,8 @@ export function useSettingsContext() {
   const context = useContext(SettingsContext)
   if (!context) throw new Error('Missing SettingsProvider')
   return context
+}
+
+export function useMessages() {
+  return messages[useSettingsContext().language]
 }

@@ -13,17 +13,11 @@ export type TableGroups = [
   scaled: ComputedSpanItem[],
 ]
 
-export type Layout = 'original' | 'modern'
-
-export function constructTableGroups(
-  parent: HTMLElement,
-  spanList: string[],
-  layout: Layout,
-) {
-  const original = layout === 'original'
+export function constructTableGroups(parent: HTMLElement, spanList: string[]) {
+  // Keep repeated entries. Removing one shifts the positions of other faces in V1.
   // Measure in the picker's actual font, including per-character fallback fonts.
   // Batch DOM writes before reading widths so a group needs one initial layout.
-  const probes = Array.from(original ? spanList : new Set(spanList), (smiley) => {
+  const probes = spanList.map((smiley) => {
     const span = document.createElement('span')
     span.textContent = smiley
     return span
@@ -31,13 +25,10 @@ export function constructTableGroups(
   const groups: TableGroups = [[], [], [], [], []]
   parent.replaceChildren(...probes)
   try {
-    // V1 measured the rounded interior of a cell with collapsed 1px borders.
-    // V2 divides the full picker width. Both used strict cutoffs and a 1px margin.
-    const quarter = parent.clientWidth / 4
-    const column = original ? Math.round(quarter - 1) : quarter
-    const margin = original ? 6 : 5
-    const fullWidth = 4 * column - margin
-    const limits = [column - 5, 2 * column - margin, 3 * column - margin, fullWidth]
+    // V1 measured the rounded cell interior and added 1px to each text width.
+    const column = Math.round(parent.clientWidth / 4 - 1)
+    const fullWidth = 4 * column - 6
+    const limits = [column - 5, 2 * column - 6, 3 * column - 6, fullWidth]
     let pending: { span: HTMLSpanElement; item: ComputedSpanItem }[] = []
     for (const [sourceIndex, span] of probes.entries()) {
       const width = span.clientWidth
@@ -58,8 +49,7 @@ export function constructTableGroups(
     }
 
     // Keep the original order even when different entries fit at different sizes.
-    const step = original ? 5 : 10
-    for (let percent = 90; pending.length && percent >= 50; percent -= step) {
+    for (let percent = 90; pending.length && percent >= 50; percent -= 5) {
       for (const { span, item } of pending) {
         item.em_size = percent / 100
         span.style.fontSize = item.em_size + 'em'
@@ -84,25 +74,43 @@ function take(bucket: ComputedSpanItem[], colspan: number) {
   return { item, colspan }
 }
 
-export function tableGroupsToTableRows(
-  groups: TableGroups,
-  layout: Layout = 'modern',
-): TableRowGroup[][] {
+// Custom lists keep the order chosen in Settings. Fill unused columns
+// in the current row instead of pulling a later face forward.
+export function orderedTableRows(groups: TableGroups): TableRowGroup[][] {
+  const items: ComputedSpanItem[] = []
+  for (const group of groups) {
+    for (const item of group) items[item.sourceIndex] = item
+  }
+  const rows: TableRowGroup[][] = []
+  let row: TableRowGroup[] = []
+  let remaining = 4
+  function finishRow() {
+    if (!row.length) return
+    for (let i = 0; i < remaining; i++) row[i % row.length]!.colspan++
+    rows.push(row)
+    row = []
+    remaining = 4
+  }
+  for (const item of items) {
+    const colspan = item.colspan < 0 ? 4 : item.colspan
+    if (colspan > remaining) finishRow()
+    row.push({ item, colspan })
+    remaining -= colspan
+  }
+  finishRow()
+  return rows
+}
+
+export function tableGroupsToTableRows(groups: TableGroups): TableRowGroup[][] {
   const [ones, twos, threes, fours, scaled] = groups
   const rows: TableRowGroup[][] = []
   // Build from the bottom up, then reverse once instead of shifting every row.
   while (fours.length) rows.push([take(fours, 4)])
 
-  if (twos.length % 2) {
-    // V1 gave the last unpaired medium entry a row of its own.
-    const count = layout === 'original' ? 0 : Math.min(2, ones.length)
-    rows.push([
-      take(twos, 4 - count),
-      ...Array.from({ length: count }, () => take(ones, 1)),
-    ])
-  }
+  // V1 gave the last unpaired medium entry a row of its own.
+  if (twos.length % 2) rows.push([take(twos, 4)])
 
-  // Both versions skipped this entire bucket when no short entry remained at this point.
+  // V1 skipped three-column entries when there were no short neighbors.
   // Append those missing entries later so existing rows keep their rotation.
   if (ones.length) {
     while (threes.length) {
@@ -128,11 +136,7 @@ export function tableGroupsToTableRows(
   rows.reverse()
   rows.forEach((row, index) => {
     const offset = index % row.length
-    // V1 rotated right. The dev-2.0 port rotated left.
-    if (offset) {
-      const split = layout === 'original' ? row.length - offset : offset
-      row.push(...row.splice(0, split))
-    }
+    if (offset) row.unshift(...row.splice(-offset))
   })
   while (scaled.length) rows.push([take(scaled, 4)])
   for (const item of threes) rows.push([{ item, colspan: 4 }])

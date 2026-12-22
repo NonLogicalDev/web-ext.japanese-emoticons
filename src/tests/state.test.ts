@@ -1,12 +1,14 @@
 import { expect, test } from 'bun:test'
 import { isOriginalUser, parseSettings } from '../store/settings'
 import { welcomeV2Id } from '../store/notices'
+import { messages, resolveLanguage } from '../i18n'
+import library from '../../assets/public/data/emoticons.json'
 import { displayName } from '../store/emoji'
 
 test('missing or corrupt local preferences restore safe defaults', () => {
   for (const raw of [null, 'null', '{}', '[]', '{', 'true', '"text"']) {
     expect(parseSettings(raw)).toEqual({
-      disableTooltipHints: true,
+      language: 'auto',
       showCategoryIcons: false,
       dismissedNoticeIds: [],
       themeVariant: 'system',
@@ -15,9 +17,9 @@ test('missing or corrupt local preferences restore safe defaults', () => {
   }
 })
 
-test('the original single preference remains valid after an update', () => {
+test('discard the retired hover preference on update', () => {
   expect(parseSettings('{"disableTooltipHints":false}')).toEqual({
-    disableTooltipHints: false,
+    language: 'auto',
     showCategoryIcons: false,
     dismissedNoticeIds: [],
     themeVariant: 'system',
@@ -26,21 +28,19 @@ test('the original single preference remains valid after an update', () => {
 })
 
 test('settings retain boolean choices and ignore unknown or wrongly typed fields', () => {
-  expect(
-    parseSettings('{"oldStyle":true,"disableTooltipHints":false,"unused":1}'),
-  ).toEqual({
+  expect(parseSettings('{"oldStyle":true,"unused":1}')).toEqual({
+    language: 'auto',
     showCategoryIcons: false,
     dismissedNoticeIds: [],
     themeVariant: 'system',
     oldStyle: true,
-    disableTooltipHints: false,
   })
-  expect(parseSettings('{"oldStyle":"true","disableTooltipHints":"false"}')).toEqual({
+  expect(parseSettings('{"oldStyle":"true"}')).toEqual({
+    language: 'auto',
     showCategoryIcons: false,
     dismissedNoticeIds: [],
     themeVariant: 'system',
     oldStyle: false,
-    disableTooltipHints: true,
   })
 })
 
@@ -56,6 +56,66 @@ test('theme variants default to system and only accept supported values', () => 
       variant === 'light' || variant === 'dark' ? variant : 'system',
     )
   }
+})
+
+test('keep explicit language choices and default to the browser for unknown preferences', () => {
+  for (const language of [
+    'auto',
+    'en',
+    'ja',
+    'ja-JP',
+    'constructor',
+    '__proto__',
+    null,
+    ['ja'],
+    1,
+  ]) {
+    const saved = parseSettings(JSON.stringify({ language, oldStyle: true }))
+    expect(saved.language).toBe(
+      language === 'ja' || language === 'en' ? language : 'auto',
+    )
+    expect(saved.oldStyle).toBe(true)
+  }
+})
+
+test('automatic Japanese requires a Japanese browser interface', () => {
+  for (const ui of ['ja', 'ja-JP', 'ja-JP-macos', 'JA-jp']) {
+    expect(resolveLanguage('auto', ui)).toBe('ja')
+    expect(resolveLanguage('en', ui)).toBe('en')
+  }
+  for (const ui of [
+    'en-US',
+    'en-JP',
+    'fr',
+    'zh-JP',
+    'ja,en',
+    'ja-',
+    'japanese',
+    '',
+    undefined,
+  ]) {
+    expect(resolveLanguage('auto', ui)).toBe('en')
+    expect(resolveLanguage('ja', ui)).toBe('ja')
+  }
+})
+
+test('each language covers the full library and matches the English catalog', () => {
+  const ids = Object.entries(library).flatMap(([name, groups]) => [
+    name,
+    ...Object.keys(groups),
+  ])
+  for (const catalog of Object.values(messages)) {
+    expect(Object.keys(catalog).sort()).toEqual(Object.keys(messages.en).sort())
+    expect(Object.keys(catalog.library).sort()).toEqual(ids.toSorted())
+    for (const message of [
+      ...Object.values(catalog),
+      ...Object.values(catalog.library),
+    ]) {
+      if (typeof message === 'string') expect(message.trim()).not.toBe('')
+    }
+  }
+  for (const [id, name] of Object.entries(messages.en.library))
+    expect(name).toBe(displayName(id))
 })
 
 test('group labels preserve Japanese text and special characters', () => {
@@ -78,7 +138,6 @@ test('upgrade Version 1 profiles to Original until they choose a theme', () => {
       readProfile({ currentVersion, settings: '{"disableTooltipHints":false}' }),
     ).toMatchObject({
       oldStyle: true,
-      disableTooltipHints: false,
     })
     expect(readProfile({ currentVersion, settings: '{"oldStyle":false}' }).oldStyle).toBe(
       false,

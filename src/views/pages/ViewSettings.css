@@ -1,18 +1,109 @@
 .view-settings-page {
+  > section + section {
+    margin-top: 5px;
+  }
+
+  h2 {
+    margin: 0;
+    padding: 4px 10px;
+    font-size: 12px;
+    line-height: 16px;
+    color: var(--c-text, var(--color-menu-fg));
+    background: var(--c-white-bg, var(--color-menu-bg));
+    border-block: 1px solid var(--c-border, var(--color-border));
+
+    &:has(label) {
+      padding: 0;
+    }
+  }
+
+  h2 label,
+  .custom-lists {
+    min-height: 29px;
+    padding-block: 4px;
+  }
+
+  .custom-lists {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding-inline: 10px;
+    text-decoration: none;
+    color: inherit;
+
+    span {
+      margin-left: auto;
+      color: var(--c-text-l1, var(--color-menu-fg));
+    }
+
+    &:hover {
+      background: var(--c-sgrey-bg, var(--color-base-bg00));
+    }
+  }
+
   label {
     display: flex;
     justify-content: space-between;
     align-items: center;
     gap: 10px;
-    min-height: 36px;
-    padding: 6px 10px;
+    min-height: 29px;
+    padding: 3px 10px;
     cursor: pointer;
     user-select: none;
   }
 
+  .feature-presets {
+    margin: 0;
+    border: 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 4px 10px;
+    border-top: 1px solid var(--c-border, var(--color-border));
+
+    > div {
+      display: flex;
+      width: 152px;
+      padding: 2px;
+      border-radius: 6px;
+      background: var(--c-sgrey-bg, var(--color-widget-button-bg));
+    }
+
+    button {
+      flex: 1;
+      min-height: 22px;
+      padding: 2px 0;
+      border: none;
+      background: transparent;
+      border-radius: 4px;
+
+      &[aria-pressed='true'] {
+        background: var(--c-white-bg, var(--color-menu-bg));
+        box-shadow: 0 1px 3px #0003;
+        font-weight: bold;
+      }
+
+      &:hover {
+        color: var(--fav-accent);
+      }
+    }
+  }
+
+  .feature-switch {
+    gap: 5px;
+
+    .codicon-info {
+      flex: none;
+      margin-right: auto;
+      font-size: 14px;
+      color: var(--c-text-l1, var(--color-menu-fg));
+      cursor: help;
+    }
+  }
+
   button {
-    margin: 6px 10px;
-    padding: 5px 8px;
+    padding: 4px 8px;
     cursor: pointer;
   }
 

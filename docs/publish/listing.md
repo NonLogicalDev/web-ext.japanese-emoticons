@@ -18,6 +18,14 @@ Open the picker, choose a category and click a face to copy it. Paste it anywher
 
 With thanks to JapaneseEmoticons.net and Jamieism.com for the kaomoji.
 
+## Version 2.1.0 release notes
+
+You can now choose English or 日本語 in Settings → Language.
+
+Shift-click a kaomoji to pin it to Favorites. You can also make your own lists and back them up in Settings.
+
+Turn on **Remember frequently used kaomoji** to see the faces you copy most often in Favorites. Both themes now support category icons.
+
 ## Version 2.0.1 release notes
 
 The original (^_^) icon is back. The small toolbar icons are gray, and the larger icons are red.

@@ -10,6 +10,9 @@ const expressions: Record<string, string> = {
   situational: 'M10 6h1m8-1 3 1-3 1M14 9q2 3 4 0M29 2v4m-2-2h4',
   miscellaneous_emoticons: 'M9 5l3 1-3 1m11-2 3 1-3 1M13 10l2-1 2 2 2-1',
 
+  custom: 'M9 4v4m-2-2h4m10-2v4m-2-2h4M13 9q3 4 6 0',
+  custom_list: 'M9 5h1m10 0h1M13 8q3 4 6 0M27 11h4m-2-2v4',
+
   // Positive feelings
   smile: 'M10 5v1m12-1v1M12 8q4 6 8 0',
   happy_or_joyful: 'M8 6l2-2 2 2m8 0 2-2 2 2M12 8h8q-4 7-8 0M1 2l3 4m24 0 3-4',

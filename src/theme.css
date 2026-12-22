@@ -22,6 +22,72 @@
     light-dark(rgb(0 0 0 / 20%), rgb(255 255 255 / 12%));
 }
 
+.widget-nav-list a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .category-icon {
+    flex: none;
+  }
+}
+
+.library-categories a {
+  overflow-wrap: anywhere;
+}
+
+.view-smile-table[data-ordered] .widget-expanded-button {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Use the Version 1.2 grid in both themes so a theme switch never moves a face. */
+.page-view > .view-smile-table {
+  width: 315px;
+  font:
+    0.9em Helvetica,
+    Arial,
+    sans-serif;
+}
+
+.widget-smile-table {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: collapse;
+
+  td {
+    height: 33px;
+    padding: 0;
+    white-space: nowrap;
+    overflow: hidden;
+    border: 1px solid var(--c-border, var(--color-border-table));
+    text-align: center;
+  }
+}
+
+.widget-expanded-button {
+  display: block;
+  width: 100%;
+  min-height: 32px;
+  padding: 1px 0;
+  margin: 0;
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  user-select: none;
+  cursor: pointer;
+
+  .codicon-star-full {
+    position: absolute;
+    top: 1px;
+    left: 2px;
+    font-size: 8px;
+    color: light-dark(#8a8a8a, #999);
+    pointer-events: none;
+  }
+}
+
 /* Measure entries without changing the visible table or scroll area. */
 .view-smile-table-calc {
   contain: strict;
@@ -34,26 +100,129 @@
   }
 }
 
+.page-nav {
+  width: 100%;
+  padding: 10px;
+  z-index: 100;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.page-nav-title {
+  line-height: 1.4;
+  margin: 0;
+  font-size: 1.2em;
+  font-weight: bold;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.page-nav-widget {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+
+  .button {
+    height: 24px;
+    line-height: 16px;
+    padding: 4px;
+    border-radius: 4px;
+  }
+
+  .codicon {
+    display: block;
+    border: none;
+  }
+}
+
+#page-actions {
+  inset: auto;
+  margin: 0;
+  padding: 3px;
+  min-width: 132px;
+  color: inherit;
+  background: var(--c-white-bg, var(--color-menu-bg));
+  border: 1px solid var(--c-border, var(--color-border));
+  border-radius: 6px;
+  box-shadow: 0 3px 12px #0002;
+
+  button {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    width: 100%;
+    padding: 7px 9px;
+    border-radius: 3px;
+    color: inherit;
+    background: transparent;
+    &:is(:hover, :focus-visible) {
+      background: var(--c-sgrey-bg, var(--color-base-bg00));
+    }
+  }
+}
+
 .page-nav-widget button {
-  font: inherit;
+  font-family: inherit;
+  font-size: inherit;
   border: 0;
   cursor: pointer;
 }
 
-.widget-tooltip {
-  position: fixed;
-  width: max-content;
-  max-width: calc(100% - 8px);
-  pointer-events: none;
-  z-index: 101;
-  border-radius: 5px;
-  padding: 5px;
-  font-weight: bold;
-  transition: opacity 200ms;
+.widget-expanded-button,
+.favorite-grid > button {
+  position: relative;
+}
 
-  @starting-style {
+.copy-feedback {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  border-radius: inherit;
+  font:
+    bold 12px Helvetica,
+    Arial,
+    sans-serif;
+  background: var(--c-sblue-bg, var(--gradient-button-active));
+  color: var(--c-sblue-fg, white);
+
+  &.error {
+    background: var(--gradient-button-error, #b5222e);
+    color: white;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    &:not(.error) {
+      animation: copied 650ms both;
+    }
+  }
+}
+
+@keyframes copied {
+  from {
+    scale: 0.88;
     opacity: 0;
   }
+  18%,
+  75% {
+    scale: 1;
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+.version-welcome time,
+.view-notices time {
+  display: block;
+  font-size: 11px;
+  opacity: 0.8;
 }
 
 .version-welcome {

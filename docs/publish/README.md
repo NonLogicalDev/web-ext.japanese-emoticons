@@ -1,4 +1,4 @@
-# Publish JapaneseEmoticons 2.0.1
+# Publish JapaneseEmoticons 2.1.0
 
 Keep the existing [Chrome Web Store item](https://chromewebstore.google.com/detail/japaneseemoticons/fomablkkbmbjodfinocpjfakdieacgji) so installed copies receive the update.
 
@@ -39,7 +39,7 @@ The signing command runs locally after the Nix build. Chromium signs a temporary
 - **Single purpose** — Browse a bundled library of Japanese text emoticons and copy the selected kaomoji to the clipboard.
 - **Permissions** — No host permissions or optional permissions. The picker writes the clicked text to the clipboard in response to a user action.
 - **Remote code** — No. Scripts, styles, fonts, icons and the kaomoji collection ship in the extension.
-- **Data use** — Preferences and dismissed notices stay in the browser profile. The extension sends no user data to the developer or third parties. Disclose local storage in the policy. Review and certify the dashboard statements against the actual release.
+- **Data use** — Preferences, dismissed notices, pins, custom lists and optional usage scores stay in the browser profile. Users can save pins and lists to a JSON file. The extension sends no user data to the developer or third parties. Disclose local storage in the policy. Review and certify the dashboard statements against the actual release.
 
 ## Firefox desktop
 
