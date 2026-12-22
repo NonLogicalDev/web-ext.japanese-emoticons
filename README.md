@@ -6,6 +6,12 @@ Extension that allows for very quick access to an extensive library of Japanese 
 
 <p align="center">
   <a href="https://chromewebstore.google.com/detail/japaneseemoticons/fomablkkbmbjodfinocpjfakdieacgji">
+    <img src="assets/public/icons/appicon128.png" width="128" height="128" alt="JapaneseEmoticons">
+  </a>
+</p>
+
+<p align="center">
+  <a href="https://chromewebstore.google.com/detail/japaneseemoticons/fomablkkbmbjodfinocpjfakdieacgji">
     <img src="assets/chrome-web-store.png" width="248" alt="Available in the Chrome Web Store">
   </a>
 </p>
